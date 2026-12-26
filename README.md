@@ -1,4 +1,4 @@
-# Miku Miku Beam — Real-Time Hand Pose Recognition
+# Miku Miku Beam — Realtime Hand Pose Recognition
 
 A computer vision and machine learning project built with Python. It collects hand landmarks through a webcam, trains a custom Multi-Layer Perceptron (MLP) classifier and uses real-time inference to recognize a two hand Miku Miku Beam pose.
 
