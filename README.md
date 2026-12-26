@@ -58,11 +58,11 @@ Additional behavior:
 * Python 3
 * A working webcam
 
-## Install dependencies
+### Install dependencies
 
 pip install opencv-python mediapipe scikit-learn joblib numpy
 
-## Run the application
+### Run the application
 
 python Miku.py
 
