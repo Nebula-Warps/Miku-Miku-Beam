@@ -60,15 +60,15 @@ Additional behavior:
 
 ### Install dependencies
 
-pip install opencv-python mediapipe scikit-learn joblib numpy
+* pip install opencv-python mediapipe scikit-learn joblib numpy
 
 ### Run the application
 
-python Miku.py
+* python Miku.py
 
-The application downloads the required MediaPipe model assets automatically if they are missing.
+* The application downloads the required MediaPipe model assets automatically if they are missing.
 
-Press q to exit the webcam window.
+* Press q to exit the webcam window.
 
 ## Project Structure
 
