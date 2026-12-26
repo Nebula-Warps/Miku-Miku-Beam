@@ -217,6 +217,21 @@ tempCodeRunnerFile.py
 # Marimo
 marimo/_static/
 marimo/_lsp/
+
+# Download Mediapipe models
+hand_landmark.task
+blaze_face_short_range.tflite
+
+# Python Cache
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+
+# Virtual environments
+venv/
+.ven/
 __marimo__/
 
 # Streamlit
