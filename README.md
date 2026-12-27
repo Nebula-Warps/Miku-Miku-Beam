@@ -184,4 +184,4 @@ The goal is to turn a simple hand gesture into something magical.
 
 ⸻
 
-Built with Python, curiosity, and a little bit of magic and imagination.
+Built with Python, curiosity and a little bit of magic and imagination.
