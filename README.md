@@ -153,9 +153,9 @@ Miku/
 ├── LICENSE
 └── README.md
 
-Development Status
+## Development Status
 
-Completed
+### Completed
 
 * [x]	Hand landmark collection
 * [x]	Custom hand-pose classifier training
@@ -168,7 +168,7 @@ Completed
 * [x]	JSON detection-data transmission
 * [x]	WebSocket test client
 
-Planned Development
+### Planned Development
 
 * [ ]	Build an interactive frontend.
 * [ ]	Implement real-time visual effects.
