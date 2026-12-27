@@ -113,7 +113,7 @@ A separate test client (test_ws.py) connects to the backend and:
 
 ### Run the standalone vision application
 
-python Miku.py
+* python Miku.py
 
 The application downloads the required MediaPipe model assets automatically if they are missing.
 
