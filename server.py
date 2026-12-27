@@ -64,9 +64,17 @@ async def websocket_endpoint(websocket: WebSocket):
     except Exception as e:
         print(f"An unexpected Websocket error has occured: {e}")
     finally:
-        if camera is not None:
-            await loop.run_in_executor(executor, camera.release)
-        if processor is not None:
-            await loop.run_in_executor(executor, processor.close)
-        executor.shutdown(wait=True)
-        print("Camera and VisionProcessor resources have been released.")
+        try:
+            if camera is not None:
+                try:
+                    await loop.run_in_executor(executor, camera.release)
+                except Exception as e:
+                    print(f"Camera cleanup has failed: {e}")
+            if processor is not None:
+                try:
+                    await loop.run_in_executor(executor, processor.close)
+                except Exception as e:
+                    print(f"Processor cleanup has failed: {e}")
+        finally:
+            executor.shutdown(wait=True)
+            print("Camera and VisionProcessor resources have been released.")
