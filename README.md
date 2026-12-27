@@ -88,7 +88,7 @@ Frontend (planned)
 * Transmits hand-pose detection results as JSON.
 * Uses a dedicated single-worker ThreadPoolExecutor for camera and vision processing.
 * Handles WebSocket disconnections and errors.
-* Includes resource cleanup for the camera, vision processor, and executor.
+* Includes resource cleanup for the camera, vision processor and executor.
 
 ## WebSocket Testing
 
@@ -125,7 +125,7 @@ The application downloads the required MediaPipe model assets automatically if t
 
 * uvicorn server:app --reload
 
-The server runs locally, and the WebSocket endpoint is available at:
+The server runs locally and the WebSocket endpoint is available at:
 
 ws://localhost:8000/ws
 
@@ -173,7 +173,7 @@ Miku/
 * [ ]	Build an interactive frontend.
 * [ ]	Implement real-time visual effects.
 * [ ]	Add synchronized audio.
-* [ ]	Synchronize visual effects, audio, and detection states.
+* [ ]	Synchronize visual effects, audio and detection states.
 * [ ]	Develop the complete Miku Miku Beam experience.
 
 ## Motivation
