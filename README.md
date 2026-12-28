@@ -12,15 +12,15 @@ Project Status: Functional prototype — core computer vision, machine learning,
 
 ## Tech Stack
 
-### Category	                     Technologies
-* Language	                        Python 3
-* Computer Vision	                  OpenCV, MediaPipe (Hand Landmarker, BlazeFace)
-* Machine Learning	               Scikit-learn (MLPClassifier), Joblib
-* Data Processing	                  NumPy, CSV, Feature Normalization
-* Backend	                        FastAPI
-* Communication	                  WebSockets
-* Concurrency	                     Asyncio, ThreadPoolExecutor
-* Frontend	                        HTML, CSS, JavaScript
+### Category	           /          Technologies
+* Language:	                        Python 3
+* Computer Vision:	                  OpenCV, MediaPipe (Hand Landmarker, BlazeFace)
+* Machine Learning:	               Scikit-learn (MLPClassifier), Joblib
+* Data Processing:	                  NumPy, CSV, Feature Normalization
+* Backend:	                        FastAPI
+* Communication:	                  WebSockets
+* Concurrency:	                     Asyncio, ThreadPoolExecutor
+* Frontend:	                        HTML, CSS, JavaScript
 
 ⸻
 
