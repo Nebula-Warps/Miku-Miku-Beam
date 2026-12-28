@@ -6,7 +6,7 @@ It uses realtime hand tracking and a custom trained Multilayer Perceptron (MLP) 
 
 The project also incorporates face detection and eye keypoint tracking with a FastAPI backend and a browser-based frontend communicating through WebSockets.
 
-Project Status: Functional prototype — core computer vision, machine learning, backend and frontend integration completed. Visual effects and experience refinement are ongoing.
+Project Status: Functional prototypes are core computer vision, machine learning, backend and frontend integration completed. Visual effects and experience refinement are ongoing.
 
 ⸻
 
@@ -14,9 +14,9 @@ Project Status: Functional prototype — core computer vision, machine learning,
 
 ### Category	           /          Technologies
 * Language:	                        Python 3
-* Computer Vision:	                  OpenCV, MediaPipe (Hand Landmarker, BlazeFace)
+* Computer Vision:	               OpenCV, MediaPipe (Hand Landmarker, BlazeFace)
 * Machine Learning:	               Scikit-learn (MLPClassifier), Joblib
-* Data Processing:	                  NumPy, CSV, Feature Normalization
+* Data Processing:	               NumPy, CSV, Feature Normalization
 * Backend:	                        FastAPI
 * Communication:	                  WebSockets
 * Concurrency:	                     Asyncio, ThreadPoolExecutor
