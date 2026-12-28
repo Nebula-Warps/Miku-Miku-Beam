@@ -1,0 +1,70 @@
+:root {
+  color-scheme: dark;
+  --deep: #08303a;
+  --panel: #0e4651;
+  --turquoise: #39c5bb;
+  --pink: #ff6fb5;
+  --text: #effffd;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--deep);
+  color: var(--text);
+  font-family: "Trebuchet MS", system-ui, sans-serif;
+}
+
+main {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+h1 { margin: 0; color: var(--turquoise); }
+h2 { font-size: 1rem; }
+
+/* The canvas scales to fit the page but keeps the camera's shape */
+#video {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 16px;
+  background: black;
+  border: 3px solid var(--turquoise);
+  border-radius: 16px;
+}
+
+#status[data-state="connected"] { color: var(--turquoise); }
+#status[data-state="disconnected"] { color: var(--pink); }
+#message { color: var(--pink); }
+
+button {
+  font: inherit;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--turquoise);
+  color: var(--deep);
+  cursor: pointer;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 24px;
+  padding: 16px;
+  background: var(--panel);
+  border-radius: 8px;
+}
+
+dd { margin: 0; font-variant-numeric: tabular-nums; }

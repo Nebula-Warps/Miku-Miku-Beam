@@ -1,10 +1,17 @@
 import asyncio
 import cv2
+from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.staticfiles import StaticFiles
 from Miku import Camera, VisionProcessor
 
 app = FastAPI(title="Miku Miku Beam Backend")
+
+# serve the files in frontend at http://localhost:8000/app/
+
+FRONTEND_DIR = Path(__file__).resolve().parent / "frontend"
+app.mount("/app", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
 
 @app.get("/")
 
@@ -28,6 +35,13 @@ def process_nextframe(camera: Camera, processor: VisionProcessor):
 @app.websocket("/ws")
 
 async def websocket_endpoint(websocket: WebSocket):
+    # browsers send an origin header but test_ws.py does not
+    origin = websocket.headers.get("origin")
+    allowed_origins = {"http://localhost:8000", "http://127.0.0.1:8000"}
+    if origin is not None and origin not in allowed_origins:
+        await websocket.close(code=1008)                                # 1008 = policy violation
+        return
+
     await websocket.accept()
     print("Frontend successfully connected")
 

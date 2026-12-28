@@ -2,7 +2,6 @@ from pathlib import Path
 import urllib.request
 import time
 import itertools
-import json
 import cv2
 import joblib
 import mediapipe as mp
@@ -29,7 +28,8 @@ for filename, url in MODELS.items():
 HAND_MODEL = str(BASE_DIR / "hand_landmarker.task")
 FACE_MODEL = str(BASE_DIR / "blaze_face_short_range.tflite")
 
-# Load your trained pose model
+# load your trained pose model
+
 pose_model = joblib.load(BASE_DIR / "pose_model.pkl")
 
 def normalize_landmarks(hand_landmarks):
@@ -117,7 +117,7 @@ class VisionProcessor:
     def process(self, frame):
         raw_detected = False
         timestamp_ms = int((time.monotonic() - self.start_time) * 1000)
-        
+
         frame = cv2.flip(frame, 1)
         rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb_frame)

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Miku Miku Beam</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Miku Miku Beam</h1>
+      <p id="status" role="status">Connecting</p>
+    </header>
+
+    <canvas id="video" width="640" height="480" aria-label="Webcam feed"></canvas>
+
+    <p id="message" role="alert"></p>
+    <button id="reconnect" type="button" hidden>Reconnect</button>
+
+    <h2>Detection data</h2>
+    <dl>
+      <dt>Phase</dt>           <dd id="phase">-</dd>
+      <dt>Beam</dt>            <dd id="beam">-</dd>
+      <dt>Charge progress</dt> <dd id="charge">-</dd>
+      <dt>Left eye</dt>        <dd id="left-eye">-</dd>
+      <dt>Right eye</dt>       <dd id="right-eye">-</dd>
+      <dt>Target</dt>          <dd id="target">-</dd>
+    </dl>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
