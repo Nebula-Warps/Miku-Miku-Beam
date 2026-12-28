@@ -1,37 +1,46 @@
-# Miku Miku Beam — Realtime Hand Pose Recognition
+# Miku Miku Beam -- Realtime Hand Pose Recognition and Interactive Computer Vision Experience
 
-A computer vision and machine learning project built with Python. It collects hand landmarks through a webcam, trains a custom Multi-Layer Perceptron (MLP) classifier and uses real-time inference to recognize a two-hand Miku Miku Beam pose.
+Miku Miku Beam is a computer vision and machine learning project built with Python inspired by Hatsune Miku.
 
-The system also detects faces and eye keypoints while a timed state machine manages pose confirmation, charging and beam activation.
+It uses realtime hand tracking and a custom trained Multilayer Perceptron (MLP) classifier to recognize a specific two hand gesture. Once detected, a timed state machine manages pose confirmation, charging and beam activation.
 
-Project Status: It's currently in development.
+The project also incorporates face detection and eye keypoint tracking with a FastAPI backend and a browser-based frontend communicating through WebSockets.
+
+Project Status: Functional prototype — core computer vision, machine learning, backend and frontend integration completed. Visual effects and experience refinement are ongoing.
+
+⸻
 
 ## Tech Stack
 
-* Language: Python 3
-* Computer Vision: OpenCV, MediaPipe (Hand Landmarker + BlazeFace)
-* Machine Learning: Scikit-learn (MLPClassifier), Joblib
-* Data Processing: NumPy, CSV, feature normalization
-* Backend: FastAPI, WebSockets
-* Concurrency: Asyncio, ThreadPoolExecutor
+### Category	                     Technologies
+* Language	                        Python 3
+* Computer Vision	                  OpenCV, MediaPipe (Hand Landmarker, BlazeFace)
+* Machine Learning	               Scikit-learn (MLPClassifier), Joblib
+* Data Processing	                  NumPy, CSV, Feature Normalization
+* Backend	                        FastAPI
+* Communication	                  WebSockets
+* Concurrency	                     Asyncio, ThreadPoolExecutor
+* Frontend	                        HTML, CSS, JavaScript
+
+⸻
 
 ## How the ML Pipeline Works
 
 1. Data Collection (train.py)
 
-* Captures 21 hand landmarks (x, y coordinates) per hand through a webcam.
+* Captures 21 hand landmarks (x and y coordinates) per hand through a webcam.
 * Normalizes coordinates relative to the wrist.
-* Scales the coordinates using the maximum absolute value.
+* Scales coordinates using the maximum absolute value.
 * Stores labeled training samples in poses.csv.
 * Uses 0 for normal poses and 1 for the beam pose.
 
 2. Model Training (train.py)
 
-* Trains a custom Multi-Layer Perceptron classifier using Scikit-learn.
+* Trains a custom Multilayer Perceptron classifier using Scikit-learn.
 * Uses MLPClassifier(hidden_layer_sizes=(64, 32)).
 * Exports the trained model as pose_model.pkl using Joblib.
 
-3. Real-Time Inference (Miku.py)
+3. Realtime Inference (Miku.py)
 
 * Detects up to two hands and a face using MediaPipe.
 * Extracts eye keypoints from face detections.
@@ -41,23 +50,56 @@ Project Status: It's currently in development.
 
 4. Beam State Machine
 
-The system uses a timed state machine with three phases:
+A timed state machine manages the activation sequence:
 
-## Phase	Behavior
-Idle	Confirms the pose for 2 seconds
-Charging	Runs a 5-second charge countdown
-Firing	Activates the beam after 7 seconds of continuous pose detection
+* Phase	Behavior
+* Idle	Confirms the detected pose for 2 seconds
+* Charging	Runs a 5-second charge countdown
+* Firing	Activates the beam after successful confirmation and charging
 
-## Additional behavior:
+Additional behavior:
 
-* charge_progress tracks charging from 0.0 to 1.0.
-* A 0.15-second dropout tolerance prevents brief detection interruptions from immediately resetting the charge.
+* charge_progress tracks charging progress from 0.0 to 1.0.
+* A 0.15-second dropout tolerance prevents brief detection interruptions from immediately resetting the charging sequence.
 
-## Backend & WebSocket Communication
+⸻
 
-The project now includes a FastAPI backend that separates camera capture and vision processing from the communication layer.
+## System Architecture
 
-## Architecture
+The application is divided into three main components.
+
+1. Computer Vision & Machine Learning
+
+### Miku.py
+
+* Handles webcam capture and frame processing.
+* Performs hand and face detection.
+* Classifies hand poses using the trained ML model.
+* Manages the beam activation state machine.
+
+2. Backend & WebSocket Communication
+
+### server.py
+
+* Runs the FastAPI application.
+* Manages camera capture and vision processing.
+* Uses a dedicated single-worker ThreadPoolExecutor to keep blocking operations outside the asynchronous event loop.
+* Encodes processed frames into JPEG images.
+* Sends video frames as binary WebSocket messages.
+* Transmits detection results as JSON messages.
+* Handles WebSocket disconnections and resource cleanup.
+
+3. Frontend
+
+### frontend/
+
+* Connects to the backend through WebSockets.
+* Receives processed webcam frames and detection data.
+* Renders the incoming video stream using HTML Canvas.
+* Displays application status and detection information.
+* Handles connection status and reconnection.
+
+## Communication Flow
 
 Webcam
    |
@@ -71,24 +113,18 @@ VisionProcessor
 Frame Processing
    |
    v
-JPEG Encoding
+JPEG Encoding + Detection Data
    |
    v
 FastAPI WebSocket
    |
    v
-Frontend (planned)
+Browser Frontend
+   |
+   v
+Canvas Rendering & Interface Updates
 
-## Backend Features
-
-* Separated camera capture from vision processing using a dedicated Camera class.
-* Integrated the reusable VisionProcessor class.
-* Implemented a FastAPI WebSocket endpoint at /ws.
-* Streams processed webcam frames as JPEG-encoded binary data.
-* Transmits hand-pose detection results as JSON.
-* Uses a dedicated single-worker ThreadPoolExecutor for camera and vision processing.
-* Handles WebSocket disconnections and errors.
-* Includes resource cleanup for the camera, vision processor and executor.
+⸻
 
 ## WebSocket Testing
 
@@ -100,48 +136,66 @@ A separate test client (test_ws.py) connects to the backend and:
 * Receives and reads JSON detection results.
 * Handles server error messages.
 
+This allows the backend’s streaming functionality to be tested independently of the browser frontend.
+
+⸻
+
 ## Installation and Setup
 
 ### Requirements
 
 * Python 3
 * A working webcam
+* A modern web browser
 
-### Install dependencies
+1. Clone the repository
+
+* git clone <YOUR_REPOSITORY_URL>
+* cd Miku-Miku-Beam
+
+2. Install dependencies
 
 * pip install -r requirements.txt
 
-### Run the standalone vision application
+3. Run the standalone vision application
 
 * python Miku.py
 
-The application downloads the required MediaPipe model assets automatically if they are missing.
+The application automatically downloads the required MediaPipe model assets if they are missing.
 
 * Press q to exit the webcam window.
 
-## Run the FastAPI backend
+4. Run the browser application
 
-### Start the backend server:
+Start the FastAPI backend:
 
-* uvicorn server:app --reload
+* python -m uvicorn server:app --host 127.0.0.1 --port 8000 --log-level warning --ws-per-message-deflate false
 
-The server runs locally and the WebSocket endpoint is available at:
+Open the application in your browser:
 
-ws://localhost:8000/ws
+* http://127.0.0.1:8000/app/
 
-## Test the WebSocket stream
+The frontend connects to the backend through the /ws WebSocket endpoint.
 
-With the backend server running, open another terminal and execute:
+5. Test the WebSocket stream independently
+
+With the backend server running, open another terminal:
 
 * python test_ws.py
 
-The test client connects to the WebSocket endpoint and displays the processed webcam stream.
+* The test client connects to the WebSocket endpoint and displays the processed webcam stream.
 
 Press q to close the preview window.
 
-## ##Project Structure
+⸻
+
+## Project Structure
 
 Miku/
+├── frontend/
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
 ├── Miku.py
 ├── train.py
 ├── server.py
@@ -152,6 +206,8 @@ Miku/
 ├── .gitignore
 ├── LICENSE
 └── README.md
+
+⸻
 
 ## Development Status
 
@@ -167,21 +223,25 @@ Miku/
 * [x]	WebSocket video streaming
 * [x]	JSON detection-data transmission
 * [x]	WebSocket test client
+* [x]	Browser-based frontend
+* [x]	Frontend and backend WebSocket integration
 
-### Planned Development
+### Planned Improvements
 
-* [ ]	Build an interactive frontend.
-* [ ]	Implement real-time visual effects.
+* [ ]	Implement and refine real-time visual effects.
 * [ ]	Add synchronized audio.
-* [ ]	Synchronize visual effects, audio and detection states.
-* [ ]	Develop the complete Miku Miku Beam experience.
-
-## Motivation
-
-Inspired by Hatsune Miku’s Miku Miku Beam this project explores real-time computer vision, machine learning and interactive experiences.
-
-The goal is to turn a simple hand gesture into something magical.
+* [ ]	Improve eye tracking and visual interactions.
+* [ ]	Synchronize visual effects, audio, and detection states.
+* [ ]	Refine the overall interactive experience.
 
 ⸻
 
+## Motivation
+
+Inspired by Hatsune Miku’s iconic Miku Miku Beam, this project started as an exploration of realtime computer vision, machine learning and interactive experiences.
+
+The goal is to turn a simple hand gesture into something more expressive: an experience where computer vision becomes the bridge between human movement and digital interaction.
+
 Built with Python, curiosity and a little bit of magic and imagination.
+
+You'll witness how brightly and beautifully you shine.
