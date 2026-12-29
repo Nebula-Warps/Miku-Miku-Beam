@@ -13,7 +13,12 @@
       <p id="status" role="status">Connecting</p>
     </header>
 
-    <canvas id="video" width="640" height="480" aria-label="Webcam feed"></canvas>
+    <div class="stage">
+      <canvas id="video" width="640" height="480" aria-label="Webcam feed"></canvas>
+      <canvas id="background" width="640" height="480" aria-hidden="true"></canvas>
+      <canvas id="effects" width="640" height="480" aria-hidden="true"></canvas>
+      <canvas id="particles" width="640" height="480" aria-hidden="true"></canvas>
+    </div>
 
     <p id="message" role="alert"></p>
     <button id="reconnect" type="button" hidden>Reconnect</button>
@@ -28,6 +33,13 @@
       <dt>Target</dt>          <dd id="target">-</dd>
     </dl>
   </main>
+  <!-- effects temporarily disabled-->
+  <script>
+    function renderEffects(data) {}
+    function resizeEffectsLayer(width, height) {}
+  </script>
+
+  <script type="module" src="segmenter.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -15,13 +15,13 @@ body {
   color: var(--text);
   font-family: "Trebuchet MS", system-ui, sans-serif;
 }
-
+ 
 main {
   max-width: 800px;
   margin: 0 auto;
   padding: 24px 16px;
 }
-
+ 
 header {
   display: flex;
   flex-wrap: wrap;
@@ -29,25 +29,51 @@ header {
   align-items: center;
   gap: 8px;
 }
-
+ 
 h1 { margin: 0; color: var(--turquoise); }
 h2 { font-size: 1rem; }
-
-/* The canvas scales to fit the page but keeps the camera's shape */
+ 
+/* this stage holds both canvas layers and draws the frame around them */
+.stage {
+  position: relative;
+  margin-top: 16px;
+  border: 3px solid var(--turquoise);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #080d20;
+}
+ 
+/* camera layer which scales to fit and gives the stage its height */
 #video {
   display: block;
   width: 100%;
   height: auto;
-  margin-top: 16px;
-  background: black;
-  border: 3px solid var(--turquoise);
-  border-radius: 16px;
+  visibility: hidden;
 }
 
+#background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+ 
+/* effects layer is stretched exactly over the camera layer */
+#effects {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+ 
 #status[data-state="connected"] { color: var(--turquoise); }
 #status[data-state="disconnected"] { color: var(--pink); }
 #message { color: var(--pink); }
-
+ 
 button {
   font: inherit;
   padding: 8px 20px;
@@ -57,7 +83,7 @@ button {
   color: var(--deep);
   cursor: pointer;
 }
-
+ 
 dl {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -66,5 +92,42 @@ dl {
   background: var(--panel);
   border-radius: 8px;
 }
-
+ 
 dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+.stage {
+  position: relative;
+  margin-top: 16px;
+  border: 3px solid var(--turquoise);
+  border-radius: 16px;
+  overflow: hidden;
+  background: black;
+}
+
+#video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#effects {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#video {
+  visibility: hidden;
+}
+
+#particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}

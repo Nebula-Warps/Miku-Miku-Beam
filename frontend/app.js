@@ -1,17 +1,17 @@
-// 1. Page elements
+// Page elements
 const canvas = document.getElementById("video");
 const ctx = canvas.getContext("2d");
 const statusText = document.getElementById("status");
 const messageText = document.getElementById("message");
 const reconnectButton = document.getElementById("reconnect");
 
-// 2. State
+// State
 let socket = null;
 let pendingJpeg = null;  // a picture still waiting for its JSON
 let latest = null;       // newest complete {jpeg, data} pair not yet drawn
 let drawing = false;     // true while a picture is being decoded
 
-// 3. Connection
+// Connection
 function connect() {
   pendingJpeg = null;
   latest = null;
@@ -42,7 +42,7 @@ function setStatus(state, label) {
   statusText.textContent = label;
 }
 
-// 4. Incoming messages: a JPEG (binary) followed by its JSON (text)
+// Incoming messages: a JPEG (binary) followed by its JSON (text)
 function handleMessage(event) {
   if (typeof event.data !== "string") {
     pendingJpeg = event.data;  // a Blob holding the JPEG
@@ -70,7 +70,7 @@ function handleMessage(event) {
   }
 }
 
-// 5. Drawing. If frames arrive faster than we can draw, older ones are skipped
+// Drawing. If frames arrive faster than we can draw, older ones are skipped
 async function drawLatest() {
   if (drawing) return;
   drawing = true;
@@ -86,10 +86,17 @@ async function drawLatest() {
       if (canvas.width !== image.width || canvas.height !== image.height) {
         canvas.width = image.width;
         canvas.height = image.height;
+        resizeEffectsLayer(image.width, image.height);
       }
 
       ctx.drawImage(image, 0, 0);
+
+      if (window.segmentFrame){
+        window.segmentFrame(image, data);
+      }
+
       image.close();  // free the memory
+
       showData(data);
     } catch (error) {
       console.warn("Could not draw a frame:", error);
@@ -107,6 +114,8 @@ function showData(data) {
   setText("left-eye", formatPoint(data.left_eye));
   setText("right-eye", formatPoint(data.right_eye));
   setText("target", formatPoint(data.target));
+  renderEffects(data);
+  console.log("Detected hands:", data.hands);
 }
 
 function setText(id, value) {
