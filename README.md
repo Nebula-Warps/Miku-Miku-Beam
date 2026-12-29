@@ -1,4 +1,4 @@
-# Miku Miku Beam -- Realtime Hand Pose Recognition and Interactive Computer Vision Experience
+# Miku Miku Beam – Realtime Hand Pose Recognition and Interactive Computer Vision Experience
 
 Miku Miku Beam is a computer vision and machine learning project built with Python inspired by Hatsune Miku.
 
@@ -6,21 +6,22 @@ It uses realtime hand tracking and a custom trained Multilayer Perceptron (MLP) 
 
 The project also incorporates face detection and eye keypoint tracking with a FastAPI backend and a browser-based frontend communicating through WebSockets.
 
-Project Status: Functional prototypes are core computer vision, machine learning, backend and frontend integration completed. Visual effects and experience refinement are ongoing.
+Project Status: Core computer vision, machine learning, backend and frontend integration are functional. Realtime background replacement and particle compositing have been implemented. Visual effects, audio and overall experience refinement are ongoing.
 
 ⸻
 
 ## Tech Stack
 
-### Category	           /          Technologies
-* Language:	                        Python 3
-* Computer Vision:	               OpenCV, MediaPipe (Hand Landmarker, BlazeFace)
-* Machine Learning:	               Scikit-learn (MLPClassifier), Joblib
-* Data Processing:	               NumPy, CSV, Feature Normalization
-* Backend:	                        FastAPI
-* Communication:	                  WebSockets
-* Concurrency:	                     Asyncio, ThreadPoolExecutor
-* Frontend:	                        HTML, CSS, JavaScript
+### Category / Technologies
+
+* Language: Python 3
+* Computer Vision: OpenCV, MediaPipe (Hand Landmarker, BlazeFace, Image Segmenter)
+* Machine Learning: Scikit-learn (MLPClassifier), Joblib
+* Data Processing: NumPy, CSV, Feature Normalization
+* Backend: FastAPI
+* Communication: WebSockets
+* Concurrency: Asyncio, ThreadPoolExecutor
+* Frontend: HTML, CSS, JavaScript, HTML Canvas
 
 ⸻
 
@@ -52,10 +53,10 @@ Project Status: Functional prototypes are core computer vision, machine learning
 
 A timed state machine manages the activation sequence:
 
-* Phase	Behavior
-* Idle	Confirms the detected pose for 2 seconds
-* Charging	Runs a 5-second charge countdown
-* Firing	Activates the beam after successful confirmation and charging
+* Phase / Behavior
+* Idle: Confirms the detected pose for 2 seconds.
+* Charging: Runs a 5-second charge countdown.
+* Firing: Activates the beam after successful confirmation and charging.
 
 Additional behavior:
 
@@ -70,7 +71,7 @@ The application is divided into three main components.
 
 1. Computer Vision & Machine Learning
 
-### Miku.py
+Miku.py
 
 * Handles webcam capture and frame processing.
 * Performs hand and face detection.
@@ -79,7 +80,7 @@ The application is divided into three main components.
 
 2. Backend & WebSocket Communication
 
-### server.py
+server.py
 
 * Runs the FastAPI application.
 * Manages camera capture and vision processing.
@@ -91,7 +92,7 @@ The application is divided into three main components.
 
 3. Frontend
 
-### frontend/
+frontend/
 
 * Connects to the backend through WebSockets.
 * Receives processed webcam frames and detection data.
@@ -99,29 +100,40 @@ The application is divided into three main components.
 * Displays application status and detection information.
 * Handles connection status and reconnection.
 
-## Communication Flow
+### Real-Time Background Replacement & Compositing
+
+* Uses MediaPipe Image Segmenter to separate the user from the original webcam background in real time.
+* Replaces the original background with a custom bright, icy blue-white visual.
+* Uses a custom hand mask based on hand landmarks to improve visibility around the hands and fingers.
+* Combines the person segmentation mask and hand mask to preserve the user’s silhouette.
+* Uses separate canvas layers for the camera feed, replacement background, visual effects and particles.
+* Implements an animated particle system with independently rendered floating particles.
+
+Note: Background replacement works without a physical green screen. However, lighting conditions can affect segmentation accuracy. Even lighting can help reduce artifacts, while a green screen may further improve background removal.
+
+### Communication Flow
 
 Webcam
-   |
-   v
+|
+v
 Camera
-   |
-   v
+|
+v
 VisionProcessor
-   |
-   v
+|
+v
 Frame Processing
-   |
-   v
+|
+v
 JPEG Encoding + Detection Data
-   |
-   v
+|
+v
 FastAPI WebSocket
-   |
-   v
+|
+v
 Browser Frontend
-   |
-   v
+|
+v
 Canvas Rendering & Interface Updates
 
 ⸻
@@ -169,7 +181,7 @@ The application automatically downloads the required MediaPipe model assets if t
 
 Start the FastAPI backend:
 
-* python -m uvicorn server:app --host 127.0.0.1 --port 8000 --log-level warning --ws-per-message-deflate false
+* python -m uvicorn server:app –host 127.0.0.1 –port 8000 –log-level warning –ws-per-message-deflate false
 
 Open the application in your browser:
 
@@ -182,7 +194,6 @@ The frontend connects to the backend through the /ws WebSocket endpoint.
 With the backend server running, open another terminal:
 
 * python test_ws.py
-
 * The test client connects to the WebSocket endpoint and displays the processed webcam stream.
 
 Press q to close the preview window.
@@ -195,7 +206,9 @@ Miku/
 ├── frontend/
 │   ├── index.html
 │   ├── style.css
-│   └── app.js
+│   ├── app.js
+│   ├── effects.js
+│   └── segmenter.js
 ├── Miku.py
 ├── train.py
 ├── server.py
@@ -225,10 +238,14 @@ Miku/
 * [x]	WebSocket test client
 * [x]	Browser-based frontend
 * [x]	Frontend and backend WebSocket integration
+* [x]	Real-time person segmentation and background replacement
+* [x]	Custom hand masking for improved hand visibility
+* [x]	Multi-layer canvas compositing
+* [x]	Animate background particle system
 
 ### Planned Improvements
 
-* [ ]	Implement and refine real-time visual effects.
+* [ ]	Implement and refine the remaining visual effects.
 * [ ]	Add synchronized audio.
 * [ ]	Improve eye tracking and visual interactions.
 * [ ]	Synchronize visual effects, audio, and detection states.
@@ -244,4 +261,4 @@ The goal is to turn a simple hand gesture into something more expressive: an exp
 
 Built with Python, curiosity and a little bit of magic and imagination.
 
-You'll witness how brightly and beautifully you shine.
+You’ll witness how brightly and beautifully you shine.
