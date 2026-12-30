@@ -245,38 +245,38 @@ Miku/
 
 ### Completed
 
-☑ Hand landmark collection
-☑ Custom hand-pose classifier training
-☑ Real-time hand-pose recognition
-☑ Face and eye-keypoint detection
-☑ Miku Miku Beam state machine
-☑ Camera and vision processor separation
-☑ FastAPI backend integration
-☑ WebSocket video streaming
-☑ JSON detection-data transmission
-☑ WebSocket test client
-☑ Browser-based frontend
-☑ Frontend and backend WebSocket integration
-☑ Real-time person segmentation and background replacement
-☑ Custom hand masking for improved hand visibility
-☑ Multi-layer canvas compositing
-☑ Animated background particle system
-☑ Cinematic moving light beam effect
-☑ Randomized radial anime speed-line effect
-☑ Soft background light burst
-☑ Silhouette edge artifact cleanup
+[x] Hand landmark collection
+[x] Custom hand-pose classifier training
+[x] Real-time hand-pose recognition
+[x] Face and eye-keypoint detection
+[x] Miku Miku Beam state machine
+[x] Camera and vision processor separation
+[x] FastAPI backend integration
+[x] WebSocket video streaming
+[x] JSON detection-data transmission
+[x] WebSocket test client
+[x] Browser-based frontend
+[x] Frontend and backend WebSocket integration
+[x] Real-time person segmentation and background replacement
+[x] Custom hand masking for improved hand visibility
+[x] Multi-layer canvas compositing
+[x] Animated background particle system
+[x] Cinematic moving light beam effect
+[x] Randomized radial anime speed-line effect
+[x] Soft background light burst
+[x] Silhouette edge artifact cleanup
 
 ### Planned Improvements
 
-☐ Refine effect activation according to the idle, charging and firing states.
-☐ Ensure background replacement, particles and visual effects activate at the appropriate moments.
-☐ Implement spinning star-eye visual effects.
-☐ Add a cinematic camera zoom toward the user’s face during firing.
-☐ Synchronize visual effects and transitions with the beam activation sequence.
-☐ Add synchronized audio and music.
-☐ Improve eye tracking and visual interactions.
-☐ Implement the ending sequence and visual fade-out.
-☐ Refine the overall interactive experience.
+[] Refine effect activation according to the idle, charging and firing states.
+[] Ensure background replacement, particles and visual effects activate at the appropriate moments.
+[] Implement spinning star-eye visual effects.
+[] Add a cinematic camera zoom toward the user’s face during firing.
+[] Synchronize visual effects and transitions with the beam activation sequence.
+[] Add synchronized audio and music.
+[] Improve eye tracking and visual interactions.
+[] Implement the ending sequence and visual fade-out.
+[] Refine the overall interactive experience.
 
 ────────
 
