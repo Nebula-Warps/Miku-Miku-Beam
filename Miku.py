@@ -136,10 +136,6 @@ class VisionProcessor:
                 if pose_model.predict([norm_data])[0] == 1:
                     pose_matches += 1
             
-                for index, lm in enumerate(hand_landmarks):
-                    cx, cy = int(lm.x * w), int(lm.y * h)
-                    color = (133, 21, 224) if index in (4, 8, 12, 16, 20) else (217, 194, 57)
-                    cv2.circle(frame, (cx, cy), 5, color, -1)
             
             # Requires BOTH hands in the pose (two-hand mode only)
             if pose_matches == 2:
@@ -165,8 +161,6 @@ class VisionProcessor:
             
             rx, ry = int(right_eye.x * w), int(right_eye.y * h)
             lx, ly = int(left_eye.x * w), int(left_eye.y * h)
-            cv2.circle(frame, (rx, ry), 6, (255, 255, 0), -1)
-            cv2.circle(frame, (lx, ly), 6, (255, 255, 0), -1)
         
         update_beam(raw_detected, self.beam_state)
         
@@ -177,6 +171,7 @@ class VisionProcessor:
             "left_eye": left_eye_pos,
             "right_eye": right_eye_pos,
             "target": [round(target_x, 4), round(target_y, 4)],
+            "hands": [[[round(lm.x, 4), round(lm.y, 4)] for lm in hand_landmarks] for hand_landmarks in (hand_result.hand_landmarks or [])],
         }
         return frame, result_data
 

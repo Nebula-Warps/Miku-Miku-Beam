@@ -4,24 +4,33 @@ import {
 } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/vision_bundle.mjs";
 
 const PARTICLE_COUNT = 100;
-const speed = 0.0008 + Math.random() * 0.0007;
 
-const particles = Array.from({ length: PARTICLE_COUNT }, () => ({
-  x: Math.random(),
-  y: Math.random(),
+const particles = Array.from({ length: PARTICLE_COUNT }, () => {
+  const angle = 65 * Math.PI / 180;
+  const speed = 0.0015 + Math.random() * 0.002;
 
-  // Tiny dust particles
-  radius: 1.5 + Math.random() * 2.0,
+  return {
+    x: Math.random(),
+    y: Math.random(),
 
-  // Gentle sideways movement
-  speedX: speed * Math.cos(65 * Math.PI / 180),
+    radius: 1.5 + Math.random() * 2.0,
 
-  // Always drifting upwards
-  speedY: -speed * Math.sin(65 * Math.PI / 180),
+    // Overall upward-right movement, with individual variation
+    speedX: speed * Math.cos(angle) * (0.65 + Math.random() * 0.7),
+    speedY: -speed * Math.sin(angle) * (0.65 + Math.random() * 0.7),
 
-  alpha: 0.65 + Math.random() * 0.35,
-  twinkleOffset: Math.random() * Math.PI * 2
-}));
+    // Individual wandering
+    driftX: (Math.random() - 0.5) * 0.0005,
+    driftY: (Math.random() - 0.5) * 0.0005,
+
+    // Smoothly changing movement
+    wanderSpeed: 0.0005 + Math.random() * 0.001,
+    wanderOffset: Math.random() * Math.PI * 2,
+
+    alpha: 0.65 + Math.random() * 0.35,
+    twinkleOffset: Math.random() * Math.PI * 2
+  };
+});
 
 function drawBackground(timestamp = performance.now()) {
   const canvas = document.getElementById("background");
@@ -58,8 +67,12 @@ function drawParticles(timestamp = performance.now()) {
   ctx.clearRect(0, 0, width, height);
 
   for (const p of particles) {
-    p.x += p.speedX;
-    p.y += p.speedY;
+    const wander = Math.sin(
+      timestamp * p.wanderSpeed + p.wanderOffset
+    );
+
+    p.x += p.speedX + p.driftX + wander * 0.0003;
+    p.y += p.speedY + p.driftY + wander * 0.0002;
 
     // Respawn at the bottom after leaving the screen
     if (p.y < 0) {
@@ -137,6 +150,78 @@ const FINGERTIP_INDICES = [4, 8, 12, 16, 20];
 let previousMask = null;
 let previousMaskWidth = 0;
 let previousMaskHeight = 0;
+
+function drawSilhouetteStrips(ctx, pixels, width, height) {
+  ctx.save();
+  ctx.globalCompositeOperation = "destination-out";
+
+  const spacing = 7;
+
+  for (let y = 5; y < height - 5; y += spacing) {
+    for (let x = 5; x < width - 5; x += spacing) {
+      const index = (y * width + x) * 4 + 3;
+
+      const alpha = pixels[index];
+      if (alpha < 170) continue;
+
+      const left = pixels[(y * width + x - 1) * 4 + 3];
+      const right = pixels[(y * width + x + 1) * 4 + 3];
+      const top = pixels[((y - 1) * width + x) * 4 + 3];
+      const bottom = pixels[((y + 1) * width + x) * 4 + 3];
+
+      // Detect the silhouette boundary.
+      const gx = right - left;
+      const gy = bottom - top;
+
+      const gradient = Math.hypot(gx, gy);
+      if (gradient < 100) continue;
+
+      // Select only some boundary locations.
+      const selection = Math.abs(
+        Math.sin(x * 12.9898 + y * 78.233)
+      );
+
+      if (selection < 0.91) continue;
+
+      // Gradient points inward toward the silhouette.
+      const nx = gx / gradient;
+      const ny = gy / gradient;
+
+      // Perpendicular direction determines strip width.
+      const px = -ny;
+      const py = nx;
+
+      const length = 18 + selection * 28;
+      const halfWidth = 1.2 + selection * 1.8;
+
+      // Point begins at the silhouette edge.
+      const tipX = x;
+      const tipY = y;
+
+      // Wider end extends into the silhouette.
+      const endX = x + nx * length;
+      const endY = y + ny * length;
+
+      ctx.beginPath();
+      ctx.moveTo(tipX, tipY);
+
+      ctx.lineTo(
+        endX + px * halfWidth,
+        endY + py * halfWidth
+      );
+
+      ctx.lineTo(
+        endX - px * halfWidth,
+        endY - py * halfWidth
+      );
+
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  ctx.restore();
+}
 
 window.segmentFrame = function(image, data) {
   if (!imageSegmenter) return;
@@ -273,6 +358,7 @@ window.segmentFrame = function(image, data) {
         }
 
         ctx.putImageData(frameData, 0, 0);
+        // drawSilhouetteStrips(ctx, pixels, width, height);
       }
     );
 

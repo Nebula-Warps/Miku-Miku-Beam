@@ -1,8 +1,25 @@
 // Effects layer: cinematic backlight drawn over the camera canvas.
 // app.js uses resizeEffectsLayer(width, height) and renderEffects(data).
-const effectsCanvas = document.getElementById("effects");
+const effectsCanvas = document.getElementById("beams");
 const effectsCtx = effectsCanvas.getContext("2d");
 effectsCanvas.style.mixBlendMode = "normal";
+
+const personCanvas = document.getElementById("effects");
+
+const burstCanvas = document.createElement("canvas");
+const burstCtx = burstCanvas.getContext("2d");
+
+Object.assign(burstCanvas.style, {
+  position: "absolute",
+  top: "0",
+  left: "0",
+  width: "100%",
+  height: "100%",
+  pointerEvents: "none",
+  zIndex: getComputedStyle(personCanvas).zIndex
+});
+
+personCanvas.before(burstCanvas);
 
 // The backdrop is drawn at half size, then enlarged: cheaper and soft
 const glowCanvas = document.createElement("canvas");
@@ -21,8 +38,12 @@ let lastDrawAt = 0;
 function resizeEffectsLayer(width, height) {
   effectsCanvas.width = width;
   effectsCanvas.height = height;
+
   glowCanvas.width = Math.round(width * GLOW_SCALE);
   glowCanvas.height = Math.round(height * GLOW_SCALE);
+
+  burstCanvas.width = width;
+  burstCanvas.height = height;
 }
 resizeEffectsLayer(effectsCanvas.width, effectsCanvas.height);
 
@@ -98,7 +119,7 @@ function drawShoulderLight(c, s) {
   for (const side of [-1, 1]) {
     softEllipse(c, side * s.size * 3.2, s.size * 2.3, s.size * 3.4, s.size * 2.7, [
       [0, "rgba(0,215,235,0.75)"],
-      [0.5, side < 0 ? "rgba(125,135,245,0.45)" : "rgba(205,140,245,0.4)"],
+      [0.5, side < 0 ? "rgba(125,135,245,0.45)" : "rgba(205,140,245,0.4)"],git 
       [1, "rgba(90,80,200,0)"],
     ]);
   }
@@ -184,8 +205,238 @@ function drawStars(c, s) {
 }
 
 // Add future backdrop effects here, or particles and stars to frontLayers
-const backLayers = [drawShoulderLight, drawRays, drawStreams, drawCore];
-const frontLayers = [drawStars];
+const backLayers = [];
+const frontLayers = [];
+
+// ---- Face-safe cinematic beams ----
+
+const BEAM_COUNT = 1;
+const beams = Array(BEAM_COUNT).fill(null);
+
+function distanceToSegment(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+
+  const lengthSq = dx * dx + dy * dy;
+
+  const t = Math.max(0, Math.min(1,
+    ((px - x1) * dx + (py - y1) * dy) / lengthSq
+  ));
+
+  const nearestX = x1 + t * dx;
+  const nearestY = y1 + t * dy;
+
+  return Math.hypot(px - nearestX, py - nearestY);
+}
+
+function createBeam(width, height, faceX, faceY, faceSize) {
+  const diagonal = Math.hypot(width, height);
+
+  // Keep the entire face area clear.
+  const safeRadius = faceSize * 3.2;
+
+  for (let attempt = 0; attempt < 60; attempt++) {
+    let startX, startY, endX, endY;
+
+    // Horizontal or vertical edge-to-edge trajectory.
+    if (Math.random() < 0.5) {
+      startX = Math.random() < 0.5 ? 0 : width;
+      endX = width - startX;
+
+      startY = Math.random() * height;
+      endY = Math.random() * height;
+    } else {
+      startY = Math.random() < 0.5 ? 0 : height;
+      endY = height - startY;
+
+      startX = Math.random() * width;
+      endX = Math.random() * width;
+    }
+
+    // Reject paths that cross the face protection zone.
+    const distance = distanceToSegment(
+      faceX, faceY,
+      startX, startY,
+      endX, endY
+    );
+
+    if (distance < safeRadius) continue;
+
+    const length = Math.hypot(endX - startX, endY - startY);
+    const speed = width * 0.0055;
+
+    return {
+      startX,
+      startY,
+      endX,
+      endY,
+      age: 0,
+      duration: length / speed,
+      tailLength: 1.0
+    };
+  }
+
+  return null;
+}
+
+function drawEdgeStreaks(
+  ctx, now, elapsed, phase, charge,
+  width, height, faceX, faceY, faceSize
+) {
+  if (phase !== "firing") {
+    beams.fill(null);
+    return;
+  }
+
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.lineCap = "round";
+
+  for (let i = 0; i < BEAM_COUNT; i++) {
+    let beam = beams[i];
+
+    if (!beam || beam.age >= beam.duration) {
+      beam = createBeam(
+        width, height,
+        faceX, faceY, faceSize
+      );
+
+      beams[i] = beam;
+    }
+
+    if (!beam) continue;
+
+    beam.age += elapsed;
+
+    const progress = Math.min(1, beam.age / beam.duration);
+    const tailProgress = Math.max(0, progress - beam.tailLength);
+
+    const x1 = beam.startX +
+      (beam.endX - beam.startX) * tailProgress;
+    const y1 = beam.startY +
+      (beam.endY - beam.startY) * tailProgress;
+
+    const x2 = beam.startX +
+      (beam.endX - beam.startX) * progress;
+    const y2 = beam.startY +
+      (beam.endY - beam.startY) * progress;
+
+    const fade = Math.min(
+      1,
+      progress * 5,
+      (1 - progress) * 5
+    );
+
+    const thickness = width * 0.025;
+
+    // One solid white beam. No glow, no extra layers.
+    // Faint icy-blue glow
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+
+    ctx.strokeStyle = `rgba(255, 225, 255, ${fade * 0.25})`;
+    ctx.lineWidth = thickness * 1.2;
+    ctx.shadowColor = "rgba(255, 215, 255, 0.5)";
+    ctx.shadowBlur = 18;
+    ctx.stroke();
+
+    // Bright beam core
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+
+    ctx.strokeStyle = `rgba(255, 255, 255, ${fade})`;
+    ctx.lineWidth = thickness;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function wedge(from, to, startWidth, endWidth, colour) {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+
+  const length = Math.hypot(dx, dy) || 1;
+
+  const nx = -dy / length;
+  const ny = dx / length;
+
+  effectsCtx.fillStyle = colour;
+  effectsCtx.beginPath();
+
+  effectsCtx.moveTo(
+    from.x + nx * startWidth,
+    from.y + ny * startWidth
+  );
+
+  effectsCtx.lineTo(
+    to.x + nx * endWidth,
+    to.y + ny * endWidth
+  );
+
+  effectsCtx.lineTo(
+    to.x - nx * endWidth,
+    to.y - ny * endWidth
+  );
+
+  effectsCtx.lineTo(
+    from.x - nx * startWidth,
+    from.y - ny * startWidth
+  );
+
+  effectsCtx.closePath();
+  effectsCtx.fill();
+}
+
+function drawSpeedLines(f, now) {
+    const w = effectsCanvas.width;
+    const h = effectsCanvas.height;
+
+    const COUNT = 55;
+    const CHANGE_INTERVAL = 45; // milliseconds
+    const beat = Math.floor(now / CHANGE_INTERVAL);
+
+    const pulse = 0.85 + 0.15 * Math.sin(now * 0.06);
+
+    for (let i = 0; i < COUNT; i++) {
+        // Each line gets its own changing position
+        const seed = Math.sin(i * 127.1 + beat * 311.7);
+
+        const angle =
+            (i / COUNT) * Math.PI * 2 +
+            seed * 0.22;
+
+        const far = {
+            x: f.x + Math.cos(angle) * w,
+            y: f.y + Math.sin(angle) * w
+        };
+
+        // Randomize how close each line starts to the subject
+        const start = 0.25 + Math.abs(
+            Math.sin(i * 73.3 + beat * 91.7)
+        ) * 0.35;
+
+        const inner = {
+            x: f.x + (far.x - f.x) * start,
+            y: f.y + (far.y - f.y) * start
+        };
+
+        // Vary thickness so some lines overlap and dominate
+        const thickness = w * (
+            0.004 + Math.abs(Math.sin(i * 43.1 + beat)) * 0.012
+        );
+
+        wedge(
+            inner,
+            far,
+            0,
+            thickness * pulse,
+            "rgba(255,255,255,0.92)"
+        );
+    }
+}
 
 // Removes shade and light where the head, neck and body probably are.
 // This is an ESTIMATE, not segmentation. A real person mask would replace it.
@@ -199,6 +450,34 @@ function protectPerson(c, s) {
   softEllipse(c, 0, s.size * 0.1, s.size * 1.95, s.size * 2.35, cut(0.72)); // head
   softEllipse(c, 0, s.size * 2.2, s.size * 1.15, s.size * 1.7, cut(0.6));   // neck
   softEllipse(c, 0, s.size * 5.4, s.size * 4.8, s.size * 3.8, cut(0.68));   // body
+}
+
+function drawBackBurst(f, now, strength) {
+  const w = burstCanvas.width;
+  const h = burstCanvas.height;
+
+  burstCtx.clearRect(0, 0, w, h);
+
+  if (strength <= 0) return;
+
+  const breath = Math.sin(now * 0.004);
+
+  const glow = burstCtx.createRadialGradient(
+    f.x, f.y, 0,
+    f.x, f.y,
+    w * (0.66 + 0.05 * breath)
+  );
+
+  glow.addColorStop(0, "#ffffff");
+  glow.addColorStop(0.42 + 0.04 * breath, "#ffffff");
+  glow.addColorStop(0.65, "#eef9ff");
+  glow.addColorStop(0.85, "#bfe3ff");
+  glow.addColorStop(1, "#86c6f8");
+
+  burstCtx.globalAlpha = strength;
+  burstCtx.fillStyle = glow;
+  burstCtx.fillRect(0, 0, w, h);
+  burstCtx.globalAlpha = 1;
 }
 
 function animate(now) {
@@ -222,6 +501,27 @@ function animate(now) {
   }
 
   effectsCtx.clearRect(0, 0, effectsCanvas.width, effectsCanvas.height);
+
+  const fullFace = pose
+    ? {
+        x: pose.x / GLOW_SCALE,
+        y: pose.y / GLOW_SCALE
+      }
+    : {
+        x: effectsCanvas.width / 2,
+        y: effectsCanvas.height * 0.38
+      };
+
+  // Background illumination: charging and firing only.
+  const burstStrength =
+    phase === "firing"
+      ? intensity
+      : phase === "charging"
+        ? intensity * charge * 0.6
+        : 0;
+
+  drawBackBurst(fullFace, now, burstStrength);
+
   if (!pose || intensity < 0.01) return;
 
   const speed = { idle: 0.0016, charging: 0.0016 + 0.006 * charge, firing: 0.009 }[phase] ?? 0.0016;
@@ -232,15 +532,22 @@ function animate(now) {
   glowCtx.save();
   glowCtx.translate(pose.x, pose.y);
   glowCtx.rotate(pose.angle);
-  drawShade(glowCtx);
   glowCtx.globalCompositeOperation = "source-over"; // keeps cyan visible on bright walls
   backLayers.forEach((layer) => layer(glowCtx, scene));
-  protectPerson(glowCtx, scene);
   glowCtx.restore();
 
   effectsCtx.globalAlpha = intensity;
   effectsCtx.drawImage(glowCanvas, 0, 0, effectsCanvas.width, effectsCanvas.height);
   effectsCtx.globalAlpha = 1;
+
+  // Radial impact lines appear together when firing begins.
+   if (phase === "firing") {
+    effectsCtx.save();
+    effectsCtx.globalAlpha = intensity;
+    drawSpeedLines(fullFace, now);
+    effectsCtx.restore();
+  }
+
   frontLayers.forEach((layer) => layer(effectsCtx, scene));
 }
 requestAnimationFrame(animate);
