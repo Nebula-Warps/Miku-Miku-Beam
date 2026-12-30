@@ -1,12 +1,12 @@
 # Miku Miku Beam – Realtime Hand Pose Recognition and Interactive Computer Vision Experience
 
-Miku Miku Beam is a computer vision and machine learning project built with Python inspired by Hatsune Miku.
+Miku Miku Beam is a computer vision and machine learning project built with Python, inspired by Hatsune Miku.
 
-It uses realtime hand tracking and a custom trained Multilayer Perceptron (MLP) classifier to recognize a specific two hand gesture. Once detected, a timed state machine manages pose confirmation, charging and beam activation.
+It uses realtime hand tracking and a custom-trained Multilayer Perceptron (MLP) classifier to recognize a specific two-hand gesture. Once detected, a timed state machine manages pose confirmation, charging and beam activation.
 
-The project also incorporates face detection and eye keypoint tracking with a FastAPI backend and a browser-based frontend communicating through WebSockets.
+The project also incorporates face detection and eye keypoint tracking, with a FastAPI backend and a browser-based frontend communicating through WebSockets.
 
-Project Status: Core computer vision, machine learning, backend and frontend integration are functional. Realtime background replacement and particle compositing have been implemented. Visual effects, audio and overall experience refinement are ongoing.
+Project Status: Core computer vision, machine learning, backend and frontend integration are functional. Realtime person segmentation, background replacement, particle compositing and several cinematic visual effects have been implemented. Visual sequencing, eye effects, audio integration and overall experience refinement are ongoing.
 
 ⸻
 
@@ -53,7 +53,6 @@ Project Status: Core computer vision, machine learning, backend and frontend int
 
 A timed state machine manages the activation sequence:
 
-* Phase / Behavior
 * Idle: Confirms the detected pose for 2 seconds.
 * Charging: Runs a 5-second charge countdown.
 * Firing: Activates the beam after successful confirmation and charging.
@@ -92,7 +91,7 @@ server.py
 
 3. Frontend
 
-frontend/
+### frontend/
 
 * Connects to the backend through WebSockets.
 * Receives processed webcam frames and detection data.
@@ -100,40 +99,60 @@ frontend/
 * Displays application status and detection information.
 * Handles connection status and reconnection.
 
-### Real-Time Background Replacement & Compositing
+⸻
 
-* Uses MediaPipe Image Segmenter to separate the user from the original webcam background in real time.
+## Realtime Background Replacement & Compositing
+
+* Uses MediaPipe Image Segmenter to separate the user from the original webcam background in realtime.
 * Replaces the original background with a custom bright, icy blue-white visual.
 * Uses a custom hand mask based on hand landmarks to improve visibility around the hands and fingers.
 * Combines the person segmentation mask and hand mask to preserve the user’s silhouette.
 * Uses separate canvas layers for the camera feed, replacement background, visual effects and particles.
 * Implements an animated particle system with independently rendered floating particles.
+* Includes silhouette cleanup to remove unwanted edge artifacts.
 
-Note: Background replacement works without a physical green screen. However, lighting conditions can affect segmentation accuracy. Even lighting can help reduce artifacts, while a green screen may further improve background removal.
+### Cinematic Visual Effects
 
-### Communication Flow
+The browser frontend also contains a custom HTML Canvas-based visual effects system.
+
+Implemented effects include:
+
+* Cinematic moving light beams: Simulates bright light beams travelling across the scene and intersecting the user’s silhouette.
+* Radial anime speed lines: Generates randomized radial streaks that rapidly change their arrangement to create an anime-inspired impact effect.
+* Background light burst: Adds a soft white and pale blue backlight behind the subject.
+* Particle compositing: Renders floating luminous particles over the scene.
+
+These effects are currently being refined and integrated into the overall charging and firing sequence. Their activation timing and visual transitions are still under development.
+
+### Background Replacement Notes
+
+Background replacement works without a physical green screen. However, lighting conditions can affect segmentation accuracy. Even lighting can help reduce artifacts, while a green screen may further improve background removal.
+
+⸻
+
+## Communication Flow
 
 Webcam
-|
-v
+  |
+  v
 Camera
-|
-v
+  |
+  v
 VisionProcessor
-|
-v
+  |
+  v
 Frame Processing
-|
-v
+  |
+  v
 JPEG Encoding + Detection Data
-|
-v
+  |
+  v
 FastAPI WebSocket
-|
-v
+  |
+  v
 Browser Frontend
-|
-v
+  |
+  v
 Canvas Rendering & Interface Updates
 
 ⸻
@@ -144,11 +163,11 @@ A separate test client (test_ws.py) connects to the backend and:
 
 * Receives processed webcam frames.
 * Decodes JPEG binary data using OpenCV.
-* Displays the incoming video stream.
+* Displays the incoming webcam stream.
 * Receives and reads JSON detection results.
 * Handles server error messages.
 
-This allows the backend’s streaming functionality to be tested independently of the browser frontend.
+This allows the backend’s streaming functionality to be tested independently of the browser.
 
 ⸻
 
@@ -162,30 +181,30 @@ This allows the backend’s streaming functionality to be tested independently o
 
 1. Clone the repository
 
-* git clone <YOUR_REPOSITORY_URL>
-* cd Miku-Miku-Beam
+git clone <YOUR_REPOSITORY_URL>
+cd Miku-Miku-Beam
 
 2. Install dependencies
 
-* pip install -r requirements.txt
+pip install -r requirements.txt
 
 3. Run the standalone vision application
 
-* python Miku.py
+python Miku.py
 
 The application automatically downloads the required MediaPipe model assets if they are missing.
 
-* Press q to exit the webcam window.
+Press q to exit the webcam window.
 
 4. Run the browser application
 
 Start the FastAPI backend:
 
-* python -m uvicorn server:app –host 127.0.0.1 –port 8000 –log-level warning –ws-per-message-deflate false
+python -m uvicorn server:app --host 127.0.0.1 --port 8000 --log-level warning --ws-per-message-deflate false
 
 Open the application in your browser:
 
-* http://127.0.0.1:8000/app/
+http://127.0.0.1:8000/app/
 
 The frontend connects to the backend through the /ws WebSocket endpoint.
 
@@ -193,12 +212,12 @@ The frontend connects to the backend through the /ws WebSocket endpoint.
 
 With the backend server running, open another terminal:
 
-* python test_ws.py
-* The test client connects to the WebSocket endpoint and displays the processed webcam stream.
+python test_ws.py
+
+The test client connects to the WebSocket endpoint and displays the processed webcam stream.
 
 Press q to close the preview window.
-
-⸻
+────────
 
 ## Project Structure
 
@@ -220,38 +239,46 @@ Miku/
 ├── LICENSE
 └── README.md
 
-⸻
+────────
 
 ## Development Status
 
 ### Completed
 
-* [x]	Hand landmark collection
-* [x]	Custom hand-pose classifier training
-* [x]	Real-time hand-pose recognition
-* [x]	Face and eye-keypoint detection
-* [x]	Miku Miku Beam state machine
-* [x]	Camera and vision processor separation
-* [x]	FastAPI backend integration
-* [x]	WebSocket video streaming
-* [x]	JSON detection-data transmission
-* [x]	WebSocket test client
-* [x]	Browser-based frontend
-* [x]	Frontend and backend WebSocket integration
-* [x]	Real-time person segmentation and background replacement
-* [x]	Custom hand masking for improved hand visibility
-* [x]	Multi-layer canvas compositing
-* [x]	Animate background particle system
+☑ Hand landmark collection
+☑ Custom hand-pose classifier training
+☑ Real-time hand-pose recognition
+☑ Face and eye-keypoint detection
+☑ Miku Miku Beam state machine
+☑ Camera and vision processor separation
+☑ FastAPI backend integration
+☑ WebSocket video streaming
+☑ JSON detection-data transmission
+☑ WebSocket test client
+☑ Browser-based frontend
+☑ Frontend and backend WebSocket integration
+☑ Real-time person segmentation and background replacement
+☑ Custom hand masking for improved hand visibility
+☑ Multi-layer canvas compositing
+☑ Animated background particle system
+☑ Cinematic moving light beam effect
+☑ Randomized radial anime speed-line effect
+☑ Soft background light burst
+☑ Silhouette edge artifact cleanup
 
 ### Planned Improvements
 
-* [ ]	Implement and refine the remaining visual effects.
-* [ ]	Add synchronized audio.
-* [ ]	Improve eye tracking and visual interactions.
-* [ ]	Synchronize visual effects, audio, and detection states.
-* [ ]	Refine the overall interactive experience.
+☐ Refine effect activation according to the idle, charging and firing states.
+☐ Ensure background replacement, particles and visual effects activate at the appropriate moments.
+☐ Implement spinning star-eye visual effects.
+☐ Add a cinematic camera zoom toward the user’s face during firing.
+☐ Synchronize visual effects and transitions with the beam activation sequence.
+☐ Add synchronized audio and music.
+☐ Improve eye tracking and visual interactions.
+☐ Implement the ending sequence and visual fade-out.
+☐ Refine the overall interactive experience.
 
-⸻
+────────
 
 ## Motivation
 
